@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BA Tech Guide — HDFC Banking Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy: #0a1628;
+    --deep: #0d1f3c;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --teal: #1a9e8f;
+    --teal-light: #22c5b3;
+    --red: #e05a4e;
+    --card-bg: #111d33;
+    --card-border: #1e2e4a;
+    --text: #d4dff0;
+    --muted: #6b82a0;
+    --white: #f0f4fc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: linear-gradient(135deg, #0d1f3c 0%, #0a1628 60%, #071020 100%);
+    border-bottom: 1px solid var(--card-border);
+    padding: 48px 40px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 30%;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(26,158,143,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .header-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0.9;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  h1 span { color: var(--gold); }
+  .header-sub {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 400;
+    max-width: 600px;
+  }
+  .stats-row {
+    display: flex;
+    gap: 32px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ─── NAV TABS ─── */
+  .tab-nav {
+    display: flex;
+    gap: 0;
+    background: var(--deep);
+    border-bottom: 1px solid var(--card-border);
+    padding: 0 40px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-nav::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 14px 22px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  /* ─── MAIN CONTENT ─── */
+  main { padding: 40px; max-width: 1100px; margin: 0 auto; }
+
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-intro {
+    background: linear-gradient(135deg, #111d33, #0f1a2e);
+    border: 1px solid var(--card-border);
+    border-left: 3px solid var(--gold);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    font-size: 14px;
+    color: #8ca0be;
+    line-height: 1.8;
+  }
+  .section-intro strong { color: var(--gold-light); }
+
+  /* ─── TECH CARD ─── */
+  .tech-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .tech-card:hover { border-color: #2a3d5c; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .icon-java { background: linear-gradient(135deg, #1a3a2a, #0f2218); }
+  .icon-spring { background: linear-gradient(135deg, #1a3020, #0e1f14); }
+  .icon-camel { background: linear-gradient(135deg, #2a1f10, #1a1208); }
+  .icon-angular { background: linear-gradient(135deg, #2a1018, #1a080e); }
+  .icon-sql { background: linear-gradient(135deg, #0f1e3a, #091428); }
+  .icon-api { background: linear-gradient(135deg, #1a2030, #0f1520); }
+  .icon-arch { background: linear-gradient(135deg, #1a1a2a, #0f0f1e); }
+
+  .card-title-group { flex: 1; }
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.2;
+  }
+  .card-subtitle {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    letter-spacing: 1px;
+  }
+  .card-tag {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+  .tag-backend { background: rgba(26,158,143,0.15); color: var(--teal-light); border: 1px solid rgba(26,158,143,0.3); }
+  .tag-frontend { background: rgba(224,90,78,0.12); color: #f07870; border: 1px solid rgba(224,90,78,0.25); }
+  .tag-integration { background: rgba(201,168,76,0.12); color: var(--gold-light); border: 1px solid rgba(201,168,76,0.25); }
+  .tag-db { background: rgba(100,140,200,0.12); color: #88aadd; border: 1px solid rgba(100,140,200,0.2); }
+  .tag-arch { background: rgba(160,100,200,0.12); color: #cc99ee; border: 1px solid rgba(160,100,200,0.2); }
+
+  .expand-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: #1e2e4a;
+    border: none;
+    color: var(--muted);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .expand-btn.open { background: #263d5e; color: var(--gold); transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 24px 24px;
+    border-top: 1px solid var(--card-border);
+  }
+  .card-body.open { display: block; }
+
+  /* ─── INSIDE CARD ─── */
+  .what-is {
+    background: #0d1a2e;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: #a0b8d4;
+    border-left: 3px solid var(--teal);
+  }
+  .what-is .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--teal-light);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .analogy {
+    background: rgba(201,168,76,0.06);
+    border: 1px dashed rgba(201,168,76,0.25);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    font-size: 13.5px;
+    color: #c4b080;
+    font-style: italic;
+  }
+  .analogy::before { content: "💡 Think of it like: "; font-style: normal; font-weight: 600; color: var(--gold); }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  @media(max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .mini-box {
+    background: #0d1a2e;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .mini-box-title {
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+  .mini-box ul { list-style: none; }
+  .mini-box ul li {
+    font-size: 13px;
+    color: var(--text);
+    padding: 4px 0;
+    border-bottom: 1px solid #1a2a40;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .mini-box ul li:last-child { border-bottom: none; }
+  .mini-box ul li::before { content: "→"; color: var(--teal); font-size: 11px; margin-top: 3px; flex-shrink: 0; }
+
+  .ba-speak {
+    background: linear-gradient(135deg, rgba(26,158,143,0.08), rgba(26,158,143,0.03));
+    border: 1px solid rgba(26,158,143,0.2);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 16px;
+  }
+  .ba-speak-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--teal-light);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .ba-speak p {
+    font-size: 13.5px;
+    color: #90b8aa;
+    line-height: 1.8;
+  }
+  .ba-speak p strong { color: var(--teal-light); }
+
+  /* ─── FLOW DIAGRAM ─── */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 20px 0;
+    background: #080f1c;
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid #1a2a3a;
+    overflow-x: auto;
+  }
+  .flow-node {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text);
+    white-space: nowrap;
+    text-align: center;
+    min-width: 90px;
+  }
+  .flow-node.highlight { border-color: var(--gold); color: var(--gold-light); background: rgba(201,168,76,0.06); }
+  .flow-node.highlight-teal { border-color: var(--teal); color: var(--teal-light); background: rgba(26,158,143,0.06); }
+  .flow-arrow {
+    color: var(--muted);
+    font-size: 18px;
+    padding: 0 6px;
+    flex-shrink: 0;
+  }
+  .flow-label {
+    font-size: 9px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 1px;
+    display: block;
+    text-align: center;
+  }
+
+  /* ─── Q&A PILL ─── */
+  .qa-block {
+    margin-top: 20px;
+  }
+  .qa-q {
+    background: #0a1422;
+    border-left: 3px solid var(--gold);
+    padding: 12px 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+    border-radius: 0 6px 6px 0;
+  }
+  .qa-q::before { content: "Q: "; }
+  .qa-a {
+    background: #0a1520;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #90a8c0;
+    line-height: 1.8;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    border: 1px solid #162030;
+  }
+
+  /* ─── ARCHITECTURE VISUAL ─── */
+  .arch-visual {
+    background: #060e1a;
+    border: 1px solid #1a2a3a;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .arch-layer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .arch-layer-label {
+    width: 130px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .arch-layer-items {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .arch-chip {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .chip-angular { background: rgba(224,90,78,0.15); color: #f07870; border: 1px solid rgba(224,90,78,0.3); }
+  .chip-java { background: rgba(26,158,143,0.15); color: #30d5c0; border: 1px solid rgba(26,158,143,0.3); }
+  .chip-camel { background: rgba(201,168,76,0.15); color: var(--gold-light); border: 1px solid rgba(201,168,76,0.3); }
+  .chip-db { background: rgba(100,140,220,0.15); color: #88aaee; border: 1px solid rgba(100,140,220,0.3); }
+  .chip-oracle { background: rgba(200,80,60,0.15); color: #ee8878; border: 1px solid rgba(200,80,60,0.3); }
+  .arch-arrow-down {
+    text-align: center;
+    color: var(--muted);
+    font-size: 18px;
+    margin: -2px 0;
+  }
+
+  /* ─── SUMMARY TABLE ─── */
+  .sum-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 16px;
+  }
+  .sum-table th {
+    background: #0d1a2e;
+    color: var(--gold);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .sum-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #111d30;
+    color: var(--text);
+    vertical-align: top;
+  }
+  .sum-table tr:hover td { background: #0d1a2e; }
+  .sum-table td:first-child { color: var(--gold-light); font-weight: 500; font-family: 'IBM Plex Mono', monospace; }
+
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--white);
+    margin: 24px 0 12px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 32px;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    border-top: 1px solid var(--card-border);
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">Senior BA / DM Interview Prep</div>
+  <h1>Tech Stack <span>Education Guide</span></h1>
+  <p class="header-sub">HDFC Net Banking & Mobile Banking — What every Senior BA should know about the technology they delivered on.</p>
+  <div class="stats-row">
+    <div class="stat">
+      <span class="stat-num">1.8 Cr</span>
+      <span class="stat-label">Mobile Banking Users</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">1 Cr</span>
+      <span class="stat-label">Net Banking Users</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">500+</span>
+      <span class="stat-label">User Stories Delivered</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">Live</span>
+      <span class="stat-label">Production Status</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tab-nav">
+  <div class="tab active" onclick="switchTab('architecture')">🏗 Architecture</div>
+  <div class="tab" onclick="switchTab('java')">☕ Java</div>
+  <div class="tab" onclick="switchTab('spring')">🌿 Spring</div>
+  <div class="tab" onclick="switchTab('camel')">🐪 Apache Camel</div>
+  <div class="tab" onclick="switchTab('angular')">🔺 Angular</div>
+  <div class="tab" onclick="switchTab('db')">🗄 MS SQL Server</div>
+  <div class="tab" onclick="switchTab('apis')">🔌 APIs & FlexCube</div>
+  <div class="tab" onclick="switchTab('quickref')">📋 Quick Reference</div>
+</nav>
+
+<main>
+
+  <!-- ─── ARCHITECTURE TAB ─── -->
+  <div id="architecture" class="section active">
+    <div class="section-intro">
+      <strong>Start here.</strong> Before diving into individual tools, understand how all the pieces fit together in the HDFC project. This is the "big picture" every Senior BA must be able to articulate. If someone asks <em>"how did your system work end-to-end?"</em> — this is your answer.
+    </div>
+
+    <h3>End-to-End System Architecture</h3>
+    <div class="arch-visual">
+      <div class="arch-layer">
+        <div class="arch-layer-label">Customer Layer</div>
+        <div class="arch-layer-items">
+          <span class="arch-chip chip-angular">Net Banking (Angular)</span>
+          <span class="arch-chip chip-angular">Mobile Banking App</span>
+          <span class="arch-chip chip-angular">Admin Portal (Angular)</span>
+        </div>
+      </div>
+      <div class="arch-arrow-down">↕</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">Integration Layer</div>
+        <div class="arch-layer-items">
+          <span class="arch-chip chip-camel">Apache Camel (Router)</span>
+          <span class="arch-chip chip-camel">JSON ↔ XML Converter</span>
+          <span class="arch-chip chip-camel">Circuit Breaker</span>
+        </div>
+      </div>
+      <div class="arch-arrow-down">↕</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">Business Logic</div>
+        <div class="arch-layer-items">
+          <span class="arch-chip chip-java">Java (Core Logic)</span>
+          <span class="arch-chip chip-java">Spring Framework (DI / MVC)</span>
+          <span class="arch-chip chip-java">REST Endpoints</span>
+        </div>
+      </div>
+      <div class="arch-arrow-down">↕</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">Data Layer</div>
+        <div class="arch-layer-items">
+          <span class="arch-chip chip-db">MS SQL Server</span>
+          <span class="arch-chip chip-db">Admin Configs DB</span>
+        </div>
+      </div>
+      <div class="arch-arrow-down">↕</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">Core Banking</div>
+        <div class="arch-layer-items">
+          <span class="arch-chip chip-oracle">Oracle FlexCube</span>
+          <span class="arch-chip chip-oracle">SOAP APIs (Legacy)</span>
+          <span class="arch-chip chip-oracle">REST APIs (OBP)</span>
+        </div>
+      </div>
+    </div>
+
+    <h3>The Happy Flow — What Happens When a Customer Checks Balance</h3>
+    <div class="flow">
+      <div>
+        <div class="flow-node">User (Angular)</div>
+        <span class="flow-label">clicks "Balance"</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div>
+        <div class="flow-node highlight">REST Call (JSON)</div>
+        <span class="flow-label">HTTP Request</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div>
+        <div class="flow-node">Java / Spring</div>
+        <span class="flow-label">receives request</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div>
+        <div class="flow-node highlight">Apache Camel</div>
+        <span class="flow-label">JSON → XML</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div>
+        <div class="flow-node">FlexCube API</div>
+        <span class="flow-label">SOAP/XML call</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div>
+        <div class="flow-node highlight-teal">XML Response</div>
+        <span class="flow-label">from FlexCube</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div>
+        <div class="flow-node highlight">Apache Camel</div>
+        <span class="flow-label">XML → JSON</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div>
+        <div class="flow-node">Angular UI</div>
+        <span class="flow-label">shows balance</span>
+      </div>
+    </div>
+
+    <div class="ba-speak">
+      <div class="ba-speak-title">🎙 How to say this in an interview</div>
+      <p>"Our architecture had five layers. The customer interacted through our <strong>Angular frontend</strong> — whether on net banking web or mobile. Requests came into our <strong>Java-Spring backend</strong> which handled all business logic and validations. <strong>Apache Camel</strong> acted as our integration engine — it routed requests, transformed JSON payloads into XML that FlexCube could understand, handled retries, and converted XML responses back to JSON for the frontend. Our <strong>MS SQL Server</strong> held configuration data, admin portal data, and operational metadata. And <strong>Oracle FlexCube</strong> was the core banking source of truth for all account, transaction, and product data."</p>
+    </div>
+  </div>
+
+  <!-- ─── JAVA TAB ─── -->
+  <div id="java" class="section">
+    <div class="section-intro">
+      Java is the <strong>programming language</strong> the backend was written in. As a BA, you don't need to write Java, but you should know why it was chosen and what it does in this context.
+    </div>
+
+    <div class="tech-card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-icon icon-java">☕</div>
+        <div class="card-title-group">
+          <div class="card-name">Java (J2EE / Java EE)</div>
+          <div class="card-subtitle">BACKEND LANGUAGE · ENTERPRISE EDITION</div>
+        </div>
+        <span class="card-tag tag-backend">Backend</span>
+        <button class="expand-btn">▾</button>
+      </div>
+      <div class="card-body">
+        <div class="what-is">
+          <div class="label">What is it?</div>
+          Java is a programming language used to build the backend of applications. J2EE (Java 2 Enterprise Edition) is a version of Java specifically designed for large-scale, enterprise-grade business applications — like banking systems — that need to be reliable, secure, and handle thousands of simultaneous users.
+        </div>
+        <div class="analogy">
+          Java is like the engine of a car. The customer never sees it, but everything — security, calculations, data processing — runs on it. J2EE is a heavy-duty truck engine — built for industrial loads, not just everyday commuting.
+        </div>
+        <div class="grid-2">
+          <div class="mini-box">
+            <div class="mini-box-title">Why Java for Banking?</div>
+            <ul>
+              <li>Proven stability — banks have used it for 25+ years</li>
+              <li>Strong security libraries built-in</li>
+              <li>Handles high concurrent user loads</li>
+              <li>Strict type-safety — prevents calculation errors</li>
+              <li>Massive ecosystem of enterprise tools</li>
+            </ul>
+          </div>
+          <div class="mini-box">
+            <div class="mini-box-title">What Java did in HDFC project</div>
+            <ul>
+              <li>Business logic: interest calculations, validations</li>
+              <li>Processing API requests from Angular frontend</li>
+              <li>Calling FlexCube APIs and handling responses</li>
+              <li>Authentication & session management</li>
+              <li>Audit logging of every user action</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ba-speak">
+          <div class="ba-speak-title">🎙 BA Interview Answer</div>
+          <p>"We used <strong>Java (J2EE)</strong> as our core backend language. Java was chosen because of its enterprise maturity and reliability in financial applications. It gave us strong type safety — which is critical in banking where even a decimal point error is unacceptable — and excellent support for multi-threaded, concurrent processing that our 1.8 crore mobile banking users demanded."</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SPRING TAB ─── -->
+  <div id="spring" class="section">
+    <div class="section-intro">
+      Spring is a <strong>framework</strong> — a set of tools built on top of Java that makes building enterprise applications faster, cleaner, and more organized. Think of Java as raw material and Spring as the construction kit.
+    </div>
+
+    <div class="tech-card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-icon icon-spring">🌿</div>
+        <div class="card-title-group">
+          <div class="card-name">Spring Framework</div>
+          <div class="card-subtitle">JAVA FRAMEWORK · DEPENDENCY INJECTION · MVC</div>
+        </div>
+        <span class="card-tag tag-backend">Backend</span>
+        <button class="expand-btn">▾</button>
+      </div>
+      <div class="card-body">
+        <div class="what-is">
+          <div class="label">What is it?</div>
+          Spring is an open-source framework for Java that provides ready-made building blocks for web applications. Instead of developers writing everything from scratch, Spring provides modules for handling web requests (Spring MVC), managing database connections, security, and more. Spring Boot is a modern, faster version of Spring that comes pre-configured and is easier to start with.
+        </div>
+        <div class="analogy">
+          If Java is raw ingredients, Spring is a professional kitchen — pre-equipped with the right pans, ovens, and recipes. Developers just focus on cooking (business logic), not building the kitchen.
+        </div>
+        <div class="grid-2">
+          <div class="mini-box">
+            <div class="mini-box-title">Key Spring Modules Used</div>
+            <ul>
+              <li><strong>Spring MVC</strong> — Handles HTTP requests from Angular</li>
+              <li><strong>Spring Security</strong> — Login, OTP, session control</li>
+              <li><strong>Spring Data</strong> — Talk to MS SQL Server database</li>
+              <li><strong>Spring DI</strong> — Connects all components cleanly</li>
+              <li><strong>Spring Boot</strong> — Faster, modern Spring setup</li>
+            </ul>
+          </div>
+          <div class="mini-box">
+            <div class="mini-box-title">Spring vs Spring Boot (BA Level)</div>
+            <ul>
+              <li>Spring = powerful but needs lots of config files</li>
+              <li>Spring Boot = Spring + auto-configuration</li>
+              <li>Spring Boot starts faster, less boilerplate</li>
+              <li>Our project used both — older modules on Spring, newer ones on Spring Boot</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ba-speak">
+          <div class="ba-speak-title">🎙 BA Interview Answer</div>
+          <p>"Our backend was built on the <strong>Spring Framework</strong>, with some newer modules on Spring Boot. Spring MVC handled the REST API layer that our Angular frontend called. Spring Security managed authentication — including OTP validation and session timeouts as per RBI guidelines. Spring Data managed our MS SQL Server interactions. The framework gave us a clean, layered architecture that made it easy to isolate business logic from integration logic — which was important given the complexity of FlexCube integration."</p>
+        </div>
+        <div class="qa-block">
+          <div class="qa-q">What's the difference between Spring and Spring Boot and why does it matter to a BA?</div>
+          <div class="qa-a">Spring is the core framework — powerful but requires manual configuration. Spring Boot is an opinionated, auto-configured version of Spring that speeds up development. For a BA, what matters is that Spring Boot reduced setup time for new microservices — which meant we could onboard new modules (like DMAT or e-Dashboard) faster, directly impacting delivery timelines in our sprint planning.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── APACHE CAMEL TAB ─── -->
+  <div id="camel" class="section">
+    <div class="section-intro">
+      Apache Camel is the <strong>most critical piece of integration</strong> in your project. If any interviewer asks about technical architecture, Apache Camel is the answer that will impress them the most. Master this one.
+    </div>
+
+    <div class="tech-card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-icon icon-camel">🐪</div>
+        <div class="card-title-group">
+          <div class="card-name">Apache Camel</div>
+          <div class="card-subtitle">INTEGRATION FRAMEWORK · MESSAGE ROUTING · TRANSFORMATION</div>
+        </div>
+        <span class="card-tag tag-integration">Integration</span>
+        <button class="expand-btn">▾</button>
+      </div>
+      <div class="card-body">
+        <div class="what-is">
+          <div class="label">What is it?</div>
+          Apache Camel is an open-source integration framework that connects different systems that "speak different languages." It routes messages between systems, transforms data formats, handles errors, and applies patterns like circuit breakers. In your project, Camel was the bridge between the modern Angular/JSON world and the legacy FlexCube/XML world.
+        </div>
+        <div class="analogy">
+          Apache Camel is like a universal translator at the United Nations. HDFC's FlexCube speaks XML (an old language). Angular speaks JSON (a modern language). Camel sits in the middle, translating every conversation in real-time, making sure both sides understand each other perfectly.
+        </div>
+
+        <h3>What Camel Did in Your Project</h3>
+        <div class="grid-2">
+          <div class="mini-box">
+            <div class="mini-box-title">Core Responsibilities</div>
+            <ul>
+              <li>Received JSON requests from Spring/Java backend</li>
+              <li>Transformed JSON → XML for FlexCube APIs</li>
+              <li>Routed to correct FlexCube endpoint (SOAP or REST)</li>
+              <li>Received XML response from FlexCube</li>
+              <li>Transformed XML → JSON for Angular frontend</li>
+              <li>Handled errors, retries, and fallbacks</li>
+            </ul>
+          </div>
+          <div class="mini-box">
+            <div class="mini-box-title">Advanced Patterns Used</div>
+            <ul>
+              <li><strong>Circuit Breaker</strong> — if FlexCube API was slow/down, stop sending requests, return safe fallback</li>
+              <li><strong>Message Enricher</strong> — adding metadata to requests before sending</li>
+              <li><strong>Dead Letter Queue</strong> — failed messages saved for retry</li>
+              <li><strong>Content-Based Routing</strong> — route to different FlexCube services based on request type</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>The Circuit Breaker — A BA Must Know This</h3>
+        <div class="what-is">
+          <div class="label">Circuit Breaker Pattern</div>
+          In banking, if FlexCube is temporarily slow or down, we cannot keep sending thousands of requests to it — that would crash the system. The Circuit Breaker "trips" (opens) when failure rate crosses a threshold, blocking further requests to the failing service. After a timeout, it tries again. This protected the stability of HDFC's platform during FlexCube maintenance windows or slowdowns.
+        </div>
+        <div class="analogy">
+          It works exactly like a home circuit breaker. When there's an overload, the breaker trips to prevent a fire. Once the issue is fixed, you reset it and power comes back. This saved us from cascading failures during production.
+        </div>
+
+        <div class="ba-speak">
+          <div class="ba-speak-title">🎙 BA Interview Answer — Apache Camel</div>
+          <p>"Apache Camel was our integration backbone. <strong>FlexCube only understood XML-based SOAP calls</strong>, but our Angular frontend and Spring backend communicated in JSON. Camel handled this translation seamlessly — every incoming JSON request was transformed into XML, routed to the appropriate FlexCube API, and the XML response was converted back to JSON before reaching the frontend. Beyond transformation, we implemented the <strong>Circuit Breaker pattern</strong> via Camel — if FlexCube APIs exceeded a failure threshold, Camel would temporarily halt calls and return a safe degraded response, protecting the overall system from cascading failures. This was critical for a live platform serving 1.8 crore mobile banking users."</p>
+        </div>
+
+        <div class="qa-block">
+          <div class="qa-q">Why not just call FlexCube directly from Spring without Camel?</div>
+          <div class="qa-a">We could have, but Camel gave us a clean separation of concerns. Integration logic (routing, transformation, retries, circuit breaking) was decoupled from business logic in Spring. This made the system more maintainable — when HDFC changed their FlexCube API contract, we only needed to update Camel routes, not touch business logic. It also made debugging faster since all integration flow was visible in one place.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ANGULAR TAB ─── -->
+  <div id="angular" class="section">
+    <div class="section-intro">
+      Angular was the face of the entire banking platform — everything the 1.8 crore users saw and clicked was Angular. As a BA you provided requirements, reviewed UI, and signed off on the front-end quality. Know enough to speak about it with confidence.
+    </div>
+
+    <div class="tech-card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-icon icon-angular">🔺</div>
+        <div class="card-title-group">
+          <div class="card-name">Angular (v0.8 era)</div>
+          <div class="card-subtitle">FRONTEND FRAMEWORK · TYPESCRIPT · SPA</div>
+        </div>
+        <span class="card-tag tag-frontend">Frontend</span>
+        <button class="expand-btn">▾</button>
+      </div>
+      <div class="card-body">
+        <div class="what-is">
+          <div class="label">What is it?</div>
+          Angular is a frontend framework by Google used to build Single Page Applications (SPAs) — web apps that load once and update dynamically without full page reloads. It uses TypeScript (a typed version of JavaScript) and a component-based architecture where every UI screen is composed of reusable components.
+        </div>
+        <div class="analogy">
+          Angular is like a LEGO set for building web UIs. Each page feature (balance card, transaction table, profile section) is a separate "block" (component). Developers snap them together to build the complete banking portal. If HDFC wants to change the profile section, only that block is updated — not the entire site.
+        </div>
+        <div class="grid-2">
+          <div class="mini-box">
+            <div class="mini-box-title">Modules Built in Angular</div>
+            <ul>
+              <li>Net Banking Dashboard (cards, balance summary)</li>
+              <li>Account Statement & Transaction History</li>
+              <li>Fixed Deposits / Term Deposits / FDR</li>
+              <li>DMAT Account Management</li>
+              <li>Fund Transfers (NEFT/RTGS/IMPS)</li>
+              <li>Profile — Mobile, Email, Address Change</li>
+              <li>Admin Portal (Customer Config Management)</li>
+              <li>e-Dashboard (Analytics/Reporting)</li>
+            </ul>
+          </div>
+          <div class="mini-box">
+            <div class="mini-box-title">BA's Role with Angular</div>
+            <ul>
+              <li>Defined UI/UX requirements via wireframes</li>
+              <li>Reviewed component-level acceptance criteria</li>
+              <li>Validated UI against global banking standards</li>
+              <li>Ensured accessibility and responsiveness</li>
+              <li>Managed design sign-off with HDFC stakeholders</li>
+              <li>Tracked UI bugs and coordinated fixes in JIRA</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ba-speak">
+          <div class="ba-speak-title">🎙 BA Interview Answer</div>
+          <p>"Our frontend was built on <strong>Angular</strong> — we were on an earlier version given the project's legacy timeline, but it gave us a stable, component-based architecture. Every banking module — from account dashboards to DMAT and term deposits — was a self-contained Angular component. As a BA, my involvement was heavy on the frontend side: <strong>requirement workshops</strong> with HDFC's product teams, wireframe creation and sign-off, defining acceptance criteria per component, and reviewing the UI quality before UAT. We served both <strong>Net Banking (web)</strong> and <strong>Mobile Banking</strong> from the same Angular codebase via responsive design, which significantly reduced duplication effort."</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── DB TAB ─── -->
+  <div id="db" class="section">
+    <div class="section-intro">
+      MS SQL Server was your project's operational database — storing non-FlexCube data like admin configurations, audit logs, user preferences, and portal settings. Understand what lived here vs. what lived in FlexCube.
+    </div>
+
+    <div class="tech-card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-icon icon-sql">🗄</div>
+        <div class="card-title-group">
+          <div class="card-name">MS SQL Server</div>
+          <div class="card-subtitle">RELATIONAL DATABASE · MICROSOFT · TRANSACTIONAL</div>
+        </div>
+        <span class="card-tag tag-db">Database</span>
+        <button class="expand-btn">▾</button>
+      </div>
+      <div class="card-body">
+        <div class="what-is">
+          <div class="label">What is it?</div>
+          Microsoft SQL Server is a relational database management system (RDBMS) that stores structured data in tables with rows and columns. It supports SQL queries, stored procedures, and ACID transactions — meaning data integrity is guaranteed even if a transaction is interrupted mid-way.
+        </div>
+        <div class="analogy">
+          MS SQL Server is like a highly organized filing cabinet with locks. Every piece of data has a specific drawer (table), folder (record), and page (column). And if someone accidentally tips the cabinet mid-filing, the system ensures incomplete entries are never saved — keeping banking data always consistent.
+        </div>
+        <div class="grid-2">
+          <div class="mini-box">
+            <div class="mini-box-title">What was stored in SQL Server</div>
+            <ul>
+              <li>Admin Portal configurations & settings</li>
+              <li>Customer segment customizations (product params)</li>
+              <li>Feature flags (module enable/disable)</li>
+              <li>User role & permission data (RBAC)</li>
+              <li>Audit logs — who changed what, when</li>
+              <li>OTP and session data</li>
+              <li>Dashboard/e-Dashboard metric data</li>
+            </ul>
+          </div>
+          <div class="mini-box">
+            <div class="mini-box-title">What lived in FlexCube (NOT SQL)</div>
+            <ul>
+              <li>Customer account balances</li>
+              <li>Transaction history</li>
+              <li>FD/TD/Loan records</li>
+              <li>DMAT holdings</li>
+              <li>Core customer master data</li>
+              <li>Interest & penalty calculations</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ba-speak">
+          <div class="ba-speak-title">🎙 BA Interview Answer</div>
+          <p>"We used <strong>MS SQL Server</strong> as our operational database. It's important to distinguish — <strong>core banking data</strong> (accounts, transactions, products) lived in Oracle FlexCube and was accessed via APIs. Our SQL Server stored <strong>platform-level data</strong> — admin configurations, feature toggles, RBAC permissions, audit trails, and e-Dashboard metrics. This clear separation meant our database changes never touched FlexCube's regulated data — reducing compliance risk significantly."</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── APIs TAB ─── -->
+  <div id="apis" class="section">
+    <div class="section-intro">
+      This is the most <strong>BA-critical section</strong>. API agreements, SOAP vs REST, and FlexCube integration were your daily bread. You spent significant time managing these — know how to articulate it.
+    </div>
+
+    <div class="tech-card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-icon icon-api">🔌</div>
+        <div class="card-title-group">
+          <div class="card-name">REST vs SOAP APIs & FlexCube OBP</div>
+          <div class="card-subtitle">API INTEGRATION · CONTRACT MANAGEMENT · DATA FORMATS</div>
+        </div>
+        <span class="card-tag tag-integration">Integration</span>
+        <button class="expand-btn">▾</button>
+      </div>
+      <div class="card-body">
+        <div class="grid-2">
+          <div class="mini-box">
+            <div class="mini-box-title">REST APIs</div>
+            <ul>
+              <li>Modern, lightweight communication style</li>
+              <li>Uses JSON format (human-readable)</li>
+              <li>HTTP verbs: GET, POST, PUT, DELETE</li>
+              <li>What Angular calls to reach our Spring backend</li>
+              <li>Newer FlexCube (OBP) modules also exposed REST</li>
+              <li>Faster, easier to debug</li>
+            </ul>
+          </div>
+          <div class="mini-box">
+            <div class="mini-box-title">SOAP APIs</div>
+            <ul>
+              <li>Older, enterprise-grade communication style</li>
+              <li>Uses XML format (strict, verbose)</li>
+              <li>Defined by a WSDL contract document</li>
+              <li>Legacy FlexCube modules exposed SOAP</li>
+              <li>Highly structured — good for financial accuracy</li>
+              <li>Apache Camel handled SOAP calls on our behalf</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>API Agreement — What a BA Manages</h3>
+        <div class="what-is">
+          <div class="label">API Agreement / Contract</div>
+          An API agreement is a formal document (like a contract) between HDFC's IT team and TCS that defines: what endpoints exist, what data to send, what response to expect, what error codes mean, SLA (response time), and who's responsible for changes. As a BA, you owned understanding, documenting, and managing changes to these agreements.
+        </div>
+        <div class="analogy">
+          Think of an API agreement like a menu at a restaurant. The menu (contract) says: if you order "Butter Chicken" (API call with specific parameters), you will get a specific dish (response). If the restaurant changes the recipe without updating the menu, chaos happens. As a BA, you ensured both sides always had the same menu.
+        </div>
+
+        <div class="ba-speak">
+          <div class="ba-speak-title">🎙 BA Interview Answer — APIs</div>
+          <p>"One of my core responsibilities was managing the <strong>API agreement with HDFC's IT team</strong>. FlexCube exposed both <strong>SOAP APIs</strong> (for legacy modules like core account services) and <strong>REST APIs via Oracle Banking Platform (OBP)</strong> for newer services. I maintained a <strong>master API mapping document</strong> — linking each UI feature to its FlexCube endpoint, expected request/response structure, and edge case handling. Whenever HDFC modified an API — even a minor field addition — I assessed the downstream impact on our Angular UI and Spring backend and raised change requests accordingly. This disciplined API contract management prevented integration failures in a platform where a single field mismatch could cause incorrect transaction amounts."</p>
+        </div>
+
+        <div class="qa-block">
+          <div class="qa-q">How did you handle situations where a FlexCube API returned incorrect or incomplete data?</div>
+          <div class="qa-a">We had a three-step process. First, I reproduced the issue using Postman (API testing tool) to confirm it was a FlexCube API issue, not our transformation layer. Second, I raised a formal defect with HDFC's core banking team with full request/response logs and expected vs. actual data. Third, during the fix turnaround, we used a fallback value or displayed a "data temporarily unavailable" message to users — rather than showing incorrect figures. In banking, showing wrong data is worse than showing no data.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── QUICK REFERENCE TAB ─── -->
+  <div id="quickref" class="section">
+    <div class="section-intro">
+      A quick-scan reference table. Use this for last-minute revision before your interview. Every row is something you can speak to confidently.
+    </div>
+
+    <table class="sum-table">
+      <thead>
+        <tr>
+          <th>Technology</th>
+          <th>Layer</th>
+          <th>BA-Level Summary</th>
+          <th>One Sentence for Interview</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Java (J2EE)</td>
+          <td>Backend</td>
+          <td>Core programming language for all business logic, calculations, security</td>
+          <td>"Chosen for enterprise stability and type safety critical in financial calculations."</td>
+        </tr>
+        <tr>
+          <td>Spring Framework</td>
+          <td>Backend</td>
+          <td>Framework over Java — handles web requests, security, database access</td>
+          <td>"Gave us a clean, layered architecture with built-in security and ORM for database."</td>
+        </tr>
+        <tr>
+          <td>Spring Boot</td>
+          <td>Backend</td>
+          <td>Modern, faster version of Spring — newer modules used this</td>
+          <td>"Used for newer microservices — reduced setup time and accelerated sprint delivery."</td>
+        </tr>
+        <tr>
+          <td>Apache Camel</td>
+          <td>Integration</td>
+          <td>Converts JSON↔XML, routes messages to FlexCube, circuit breaker</td>
+          <td>"Our integration backbone — bridged modern JSON world with FlexCube's XML world."</td>
+        </tr>
+        <tr>
+          <td>Angular (v0.8+)</td>
+          <td>Frontend</td>
+          <td>Web UI framework for Net Banking portal and Admin Portal</td>
+          <td>"Component-based SPA serving 1 crore net banking users with banking-grade UX."</td>
+        </tr>
+        <tr>
+          <td>MS SQL Server</td>
+          <td>Database</td>
+          <td>Stores platform config, admin data, audit logs, RBAC, session data</td>
+          <td>"Operational DB for platform metadata — core banking data stayed in FlexCube."</td>
+        </tr>
+        <tr>
+          <td>Oracle FlexCube</td>
+          <td>Core Banking</td>
+          <td>HDFC's core banking system — source of truth for all financial data</td>
+          <td>"Accessed via SOAP/REST API contracts — our backend never touched FlexCube DB directly."</td>
+        </tr>
+        <tr>
+          <td>REST APIs</td>
+          <td>Integration</td>
+          <td>Modern HTTP-based API communication using JSON — Angular ↔ Spring</td>
+          <td>"Used for frontend-to-backend calls and newer OBP FlexCube modules."</td>
+        </tr>
+        <tr>
+          <td>SOAP APIs</td>
+          <td>Integration</td>
+          <td>Legacy XML-based API standard used by older FlexCube modules</td>
+          <td>"Legacy FlexCube services — Apache Camel handled SOAP transformation on our side."</td>
+        </tr>
+        <tr>
+          <td>Circuit Breaker</td>
+          <td>Reliability Pattern</td>
+          <td>Stops calls to failing service, prevents cascade failures, auto-recovers</td>
+          <td>"Critical resilience pattern — protected our platform when FlexCube had latency."</td>
+        </tr>
+        <tr>
+          <td>JSON → XML</td>
+          <td>Transformation</td>
+          <td>Camel converts modern JSON requests to XML that FlexCube can read</td>
+          <td>"Data format translation was automated by Camel routes — invisible to the user."</td>
+        </tr>
+        <tr>
+          <td>Admin Portal</td>
+          <td>Internal Tool</td>
+          <td>Angular UI for managing configs, RBAC, feature toggles across banking modules</td>
+          <td>"Eliminated deployment dependency for config changes — admins could toggle features live."</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="ba-speak" style="margin-top:28px;">
+      <div class="ba-speak-title">🏆 Power Statement — Use to Close Any Tech Discussion</div>
+      <p>"What made this project technically significant wasn't just the stack — it was the <strong>integration complexity</strong>. We connected a modern Angular SPA and Spring microservices to a legacy Oracle FlexCube core banking system that spoke a completely different language. Apache Camel was our translator. The Circuit Breaker protected 1.8 crore users from any FlexCube instability. And our disciplined API contract management — across 500+ user stories — ensured zero critical post-production data incidents. As a BA, I wasn't just gathering requirements — I was the technical interpreter between business vision and engineering reality."</p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Prepared for Senior BA / Delivery Manager Interview Prep · HDFC Net Banking & Mobile Banking · TCS Engagement
+</footer>
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  function toggleCard(header) {
+    const body = header.nextElementSibling;
+    const btn = header.querySelector('.expand-btn');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open');
+    btn.classList.toggle('open');
+  }
+
+  // Auto-open first card in each section on tab switch
+  document.querySelectorAll('.section').forEach(section => {
+    const firstCard = section.querySelector('.card-body');
+    const firstBtn = section.querySelector('.expand-btn');
+    if (firstCard) {
+      firstCard.classList.add('open');
+      firstBtn.classList.add('open');
+    }
+  });
+</script>
+</body>
+</html>
